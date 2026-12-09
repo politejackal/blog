@@ -1,5 +1,5 @@
 ---
-title: "Stack Frames."
+title: "Stack Frames"
 date: 2026-11-21T12:00:00+03:00
 draft: false
 ---
