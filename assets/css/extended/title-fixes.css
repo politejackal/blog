@@ -1,0 +1,5 @@
+/* Titles can contain markdown (`cmp`, *Us*). PaperMod spaces these headings
+   with space-between for its draft badge, which pushes the words apart. */
+.entry-hint-parent {
+    display: block;
+}

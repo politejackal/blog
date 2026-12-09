@@ -4,7 +4,7 @@
 <article class="post-entry">
   <header class="entry-header">
     <h2>
-      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+      {{ .Title | markdownify }}
     </h2>
   </header>
   <div class="entry-content">
@@ -15,6 +15,7 @@
       {{ .Date.Format "January 2, 2006" }}
     </time>
   </footer>
+  <a class="entry-link" aria-label="post link to {{ .Title | plainify }}" href="{{ .RelPermalink }}"></a>
 </article>
 {{- end }}
 {{- end }}
