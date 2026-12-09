@@ -6,7 +6,8 @@ draft: false
 
 Problem Code (chain.c):
 
-```#include <stdio.h>
+```
+#include <stdio.h>
 #include <stdlib.h>
 
 typedef struct node
@@ -42,7 +43,8 @@ int main(void)
 
     free_list(n1);
     return 0;
-}```
+}
+```
 
 Valgrind Error:
 

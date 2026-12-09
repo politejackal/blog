@@ -138,6 +138,9 @@ kbd,
 pre,
 samp {
     font-family: var(--font-mono);
+    /* show -> and != exactly as typed, not as arrow/≠ ligatures */
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
 }
 
 .main {
