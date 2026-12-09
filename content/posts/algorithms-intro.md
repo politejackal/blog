@@ -1,5 +1,5 @@
 ---
-title: "Algorithms - Intro"
+title: "Intro to Algorithms"
 date: 2026-09-15T12:38:32+03:00
 draft: false
 ---
