@@ -17,7 +17,7 @@ Pretty simple right? Yes it is! Now how does the algorithm work? Well an algorit
 
 However, if we have hundreds of contacts, or in some real life scenarions of going through millions of lines of data, this could be quite lengthy, isnt it? By the way, this is called linear search.
 
-Thats when a nicely designed software comes in. It does the same thing; find John. But in a way which would require less time and less resources. For example, instead of going on one by one and checking if this is John? And then is this John?, the program could just go to the middle of the contacts and just check if John is on that middle page of the contact list, if not, it can then check if John is on the right side of the phonebook or the right. (Assuming the names are alphabetically sorted, it is.)
+Thats when a nicely designed software comes in. It does the same thing; find John. But in a way which would require less time and less resources. For example, instead of going on one by one and checking if this is John? And then is this John?, the program could just go to the middle of the contacts and just check if John is on that middle page of the contact list, if not, it can then check if John is on the left side of the phonebook or the right. (Assuming the names are alphabetically sorted, it is.)
 
 Then when the algorithm know that if John is on the right haf of the data, it just skips the left half all together, unlike the previous model which asked every single one if they were John. Now the problem is in half,
 
