@@ -5,7 +5,7 @@ draft: false
 ---
 What is an algorithm? Well in simple words, I would say an algorithm is something which takes an input and gives an output.
 
-An example of the algorithm could be; sorting the given data. Using various algorithms such as linear search, binary search, bubble sort, merge sort, etc.
+An example of the algorithm could be; searching or sorting the given data. Using various algorithms such as linear search, binary search, bubble sort, merge sort, etc.
 
 Here is an example of an algorithm:
 
