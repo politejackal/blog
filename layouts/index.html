@@ -1,31 +1,47 @@
 {{- define "main" }}
+{{- $pages := where .Site.RegularPages "Section" "posts" }}
+{{- $total := len $pages }}
+
 {{- with .Content }}
-<section class="about-intro" aria-labelledby="about-title">
-  <header class="about-head">
-    <h2 id="about-title">About Me</h2>
-  </header>
-  <div class="about-content">
+<section class="hero" aria-labelledby="about-title">
+  <h1 id="about-title" class="hero-title">About Me</h1>
+  <div class="hero-body">
     {{ . }}
   </div>
 </section>
 {{- end }}
-{{- $pages := where .Site.RegularPages "Section" "posts" }}
-{{- range $pages }}
-<article class="post-entry">
-  <header class="entry-header">
-    <h2>
-      {{ .Title | markdownify }}
-    </h2>
+
+<section class="index" aria-labelledby="writeups-title">
+  <header class="index-head">
+    <h2 id="writeups-title" class="index-title"><span aria-hidden="true">~/</span>writeups</h2>
+    <span class="index-count" aria-hidden="true">{{ $total }} entries</span>
   </header>
-  <div class="entry-content">
-    <p>{{ .Summary | plainify | htmlUnescape | truncate 150 }}</p>
-  </div>
-  <footer class="entry-footer">
-    <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
-      {{ .Date.Format "January 2, 2006" }}
-    </time>
-  </footer>
-  <a class="entry-link" aria-label="post link to {{ .Title | plainify }}" href="{{ .RelPermalink }}"></a>
-</article>
-{{- end }}
+
+  <ol class="index-list">
+  {{- range $i, $p := $pages }}
+    <li>
+      <article class="post-entry">
+        <div class="pe-addr" aria-hidden="true">{{ printf "0x%02X" (sub $total $i) }}</div>
+        <div class="pe-main">
+          <header class="entry-header">
+            <h3>{{ $p.Title | markdownify }}</h3>
+          </header>
+          <div class="entry-content">
+            <p>{{ $p.Summary | plainify | htmlUnescape | truncate 150 }}</p>
+          </div>
+          <footer class="entry-footer">
+            <time datetime="{{ $p.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $p.Date.Format "January 2, 2006" }}</time>
+            <span class="pe-dot" aria-hidden="true"></span>
+            <span>{{ $p.ReadingTime }} min read</span>
+          </footer>
+        </div>
+        <span class="pe-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+        <a class="entry-link" aria-label="post link to {{ $p.Title | plainify }}" href="{{ $p.RelPermalink }}"></a>
+      </article>
+    </li>
+  {{- end }}
+  </ol>
+</section>
 {{- end }}

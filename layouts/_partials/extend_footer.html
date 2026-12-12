@@ -1,12 +1,55 @@
-{{- /* Post cards: a spot of light that follows the pointer across the glass */ -}}
+{{- /* Redesign helpers: pointer light on cards, reading progress, terminal-style code blocks */ -}}
 <script>
 (function () {
-    if (!window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
-    document.querySelectorAll('.post-entry').forEach(function (card) {
-        card.addEventListener('pointermove', function (e) {
-            var r = card.getBoundingClientRect();
-            card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-            card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    /* spot of light that follows the pointer across glass cards */
+    if (window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+        document.querySelectorAll('.post-entry').forEach(function (card) {
+            card.addEventListener('pointermove', function (e) {
+                var r = card.getBoundingClientRect();
+                card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+                card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+            });
+        });
+    }
+
+    /* reading progress bar on writeups */
+    var bar = document.getElementById('read-progress-bar');
+    if (bar) {
+        var ticking = false;
+        var update = function () {
+            ticking = false;
+            var h = document.documentElement.scrollHeight - window.innerHeight;
+            bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(window.scrollY / h, 1) : 1) + ')';
+        };
+        window.addEventListener('scroll', function () {
+            if (!ticking) { ticking = true; requestAnimationFrame(update); }
+        }, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+    }
+
+    /* code blocks get a terminal window bar: dots, language, copy button */
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.post-content pre').forEach(function (pre) {
+            if (pre.closest('td')) return;
+            var box = pre.closest('.highlight');
+            if (!box) {
+                box = document.createElement('div');
+                box.className = 'codebox';
+                pre.parentNode.insertBefore(box, pre);
+                box.appendChild(pre);
+            }
+            box.classList.add('term');
+            var code = pre.querySelector('code');
+            var lang = (code && code.getAttribute('data-lang')) || '';
+            var head = document.createElement('div');
+            head.className = 'term-bar';
+            head.innerHTML = '<span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+                '<span class="term-lang"></span>';
+            head.querySelector('.term-lang').textContent = lang || 'text';
+            var copy = box.querySelector('.copy-code') || pre.querySelector('.copy-code');
+            if (copy) head.appendChild(copy);
+            box.insertBefore(head, box.firstChild);
         });
     });
 })();
