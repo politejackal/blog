@@ -1,0 +1,13 @@
+{{- /* Post cards: a spot of light that follows the pointer across the glass */ -}}
+<script>
+(function () {
+    if (!window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+    document.querySelectorAll('.post-entry').forEach(function (card) {
+        card.addEventListener('pointermove', function (e) {
+            var r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+            card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+    });
+})();
+</script>
