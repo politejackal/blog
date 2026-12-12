@@ -1,0 +1,19 @@
+/* Highlighted code blocks (```asm, ```console): the inner <pre> carries the
+   highlighter's own square, slightly different-coloured background, which
+   pokes out past the rounded corners. Round it and clip it to match. */
+.post-content .highlight,
+.post-content .highlight pre {
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.post-content .highlight pre code {
+    overflow-x: auto;
+}
+
+/* The GNU assembler highlighter doesn't understand character literals like
+   '0' and paints the quotes as errors (dark red boxes). Show them as normal text. */
+.post-content .highlight span[style*="background-color:#1e0010"] {
+    background-color: transparent !important;
+    color: inherit !important;
+}
