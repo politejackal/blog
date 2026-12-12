@@ -165,3 +165,46 @@ body::before {
         transform: none;
     }
 }
+
+/* ---- About Me: plain intro (not glass) at the top of the home page ---- */
+.about-intro {
+    position: relative;
+    margin: 8px 0 40px;
+    padding: 4px 0 4px 22px;
+}
+
+.about-intro::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #5865f2, #c06bd8 55%, #3fc6d8);
+}
+
+.about-head h2 {
+    margin: 0 0 14px;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.2;
+    background: linear-gradient(90deg, #8e97ff, #d08be4 60%, #6fd6e4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.about-content {
+    font-size: 16px;
+    line-height: 1.7;
+    color: rgba(225, 228, 240, 0.8);
+}
+
+.about-content p {
+    margin: 0;
+}
+
+.about-content p + p {
+    margin-top: 12px;
+}

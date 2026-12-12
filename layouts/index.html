@@ -1,4 +1,14 @@
 {{- define "main" }}
+{{- with .Content }}
+<section class="about-intro" aria-labelledby="about-title">
+  <header class="about-head">
+    <h2 id="about-title">About Me</h2>
+  </header>
+  <div class="about-content">
+    {{ . }}
+  </div>
+</section>
+{{- end }}
 {{- $pages := where .Site.RegularPages "Section" "posts" }}
 {{- range $pages }}
 <article class="post-entry">
