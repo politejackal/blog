@@ -2,8 +2,8 @@
    Liquid glass header
    A floating capsule in the style of Apple's Liquid Glass navigation bars:
    - Chromium: real refraction (SVG displacement filter as backdrop-filter,
-     with a slight chromatic split), see layouts/_partials/header.html
-   - Safari / Firefox: frosted blur glass fallback
+     no blur), see layouts/_partials/header.html
+   - Safari / Firefox: clear tinted glass (no blur)
    - specular rim + edge highlights, tightens as you scroll
    ========================================================================== */
 
@@ -60,9 +60,10 @@
 
     /* tint: a whisper of white, brighter at the top like light falling on it */
     background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.05));
-    -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
-    backdrop-filter: blur(10px) saturate(180%) brightness(1.08);
+        linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.05)),
+        rgba(16, 17, 24, 0.42);
+    -webkit-backdrop-filter: saturate(180%) brightness(1.08);
+    backdrop-filter: saturate(180%) brightness(1.08);
 
     box-shadow:
         /* edge highlights: lit top edge, faint lower lip */
@@ -125,7 +126,8 @@
     max-width: calc(var(--main-width) - 40px);
     padding-left: 20px;
     background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.06));
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.06)),
+        rgba(16, 17, 24, 0.5);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
