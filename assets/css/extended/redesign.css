@@ -377,22 +377,6 @@ body::after {
    Writeup page
    ========================================================================== */
 
-.read-progress {
-    position: fixed;
-    inset: 0 0 auto;
-    height: 3px;
-    z-index: 200;
-    pointer-events: none;
-}
-
-.read-progress span {
-    display: block;
-    height: 100%;
-    background: var(--a3);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-}
-
 .post-nav-top {
     margin: -32px 0 40px;
 }

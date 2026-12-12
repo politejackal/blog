@@ -1,4 +1,4 @@
-{{- /* Redesign helpers: pointer light on cards, reading progress, terminal-style code blocks */ -}}
+{{- /* Redesign helpers: pointer light on cards, terminal-style code blocks */ -}}
 <script>
 (function () {
     /* spot of light that follows the pointer across glass cards */
@@ -10,22 +10,6 @@
                 card.style.setProperty('--my', (e.clientY - r.top) + 'px');
             });
         });
-    }
-
-    /* reading progress bar on writeups */
-    var bar = document.getElementById('read-progress-bar');
-    if (bar) {
-        var ticking = false;
-        var update = function () {
-            ticking = false;
-            var h = document.documentElement.scrollHeight - window.innerHeight;
-            bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(window.scrollY / h, 1) : 1) + ')';
-        };
-        window.addEventListener('scroll', function () {
-            if (!ticking) { ticking = true; requestAnimationFrame(update); }
-        }, { passive: true });
-        window.addEventListener('resize', update);
-        update();
     }
 
     /* code blocks get a terminal window bar: dots, language, copy button */
