@@ -48,8 +48,15 @@
     <svg class="lh-defs" width="0" height="0" aria-hidden="true" focusable="false">
         <filter id="lh-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
             <feImage id="lh-map" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/>
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G" result="bent"/>
-            <feColorMatrix in="bent" type="saturate" values="1.5"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="46" xChannelSelector="R" yChannelSelector="G" result="dR"/>
+            <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="42" xChannelSelector="R" yChannelSelector="G" result="dG"/>
+            <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="38" xChannelSelector="R" yChannelSelector="G" result="dB"/>
+            <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+            <feBlend in="r" in2="g" mode="screen" result="rg"/>
+            <feBlend in="rg" in2="b" mode="screen" result="rgb"/>
+            <feColorMatrix in="rgb" type="saturate" values="1.7"/>
         </filter>
     </svg>
 </header>
@@ -116,7 +123,7 @@
         w = Math.round(w); h = Math.round(h);
         if (w < 2 || h < 2) return;
         var r = Math.min(h / 2, w / 2);
-        var bezel = Math.min(11, h / 2);
+        var bezel = Math.min(18, h / 2);
         canvas.width = w; canvas.height = h;
         var img = ctx.createImageData(w, h), d = img.data;
         for (var y = 0; y < h; y++) {
