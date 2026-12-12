@@ -1,0 +1,490 @@
+/* ==========================================================================
+   Liquid glass header
+   A floating capsule in the style of Apple's Liquid Glass navigation bars:
+   - Chromium: real refraction (SVG displacement filter as backdrop-filter,
+     with a slight chromatic split), see layouts/_partials/header.html
+   - Safari / Firefox: frosted blur glass fallback
+   - specular rim + edge highlights, tightens as you scroll
+   ========================================================================== */
+
+@property --lh-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+/* soft ambient light at the top of the page for the glass to pick up */
+.lh-glow {
+    position: fixed;
+    inset: -30vh -10vw auto;
+    height: 70vh;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(40% 55% at 30% 30%, rgba(88, 101, 242, 0.28), transparent 70%),
+        radial-gradient(35% 50% at 72% 25%, rgba(190, 70, 220, 0.18), transparent 70%),
+        radial-gradient(30% 45% at 52% 55%, rgba(30, 190, 230, 0.14), transparent 70%);
+    filter: blur(30px);
+}
+
+/* ---- positioning ---- */
+.header.lh {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 14px var(--gap) 0;
+    pointer-events: none;           /* only the bar itself takes clicks */
+}
+
+.lh-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+/* ---- the glass capsule ---- */
+.lh-bar {
+    --lh-h: 60px;
+    pointer-events: auto;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: var(--lh-h);
+    max-width: calc(var(--main-width) + var(--gap) * 2);
+    margin: 0 auto;
+    padding: 0 8px 0 24px;
+    border-radius: 999px;
+
+    /* tint: a whisper of white, brighter at the top like light falling on it */
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.05));
+    -webkit-backdrop-filter: blur(14px) saturate(180%) brightness(1.08);
+    backdrop-filter: blur(14px) saturate(180%) brightness(1.08);
+
+    box-shadow:
+        /* edge highlights: lit top edge, faint lower lip */
+        inset 0 1px 0 rgba(255, 255, 255, 0.40),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+        /* thickness: light caught inside the top-left, shade inside the bottom-right */
+        inset 3px 3px 8px -5px rgba(255, 255, 255, 0.45),
+        inset -3px -3px 8px -5px rgba(255, 255, 255, 0.18),
+        inset 0 -10px 20px -14px rgba(0, 0, 0, 0.45),
+        /* lift off the page */
+        0 18px 40px -14px rgba(0, 0, 0, 0.75),
+        0 2px 6px rgba(0, 0, 0, 0.35);
+
+    transition:
+        max-width 0.5s cubic-bezier(.2, .8, .2, 1),
+        height 0.5s cubic-bezier(.2, .8, .2, 1),
+        padding 0.5s cubic-bezier(.2, .8, .2, 1),
+        background 0.4s ease;
+}
+
+/* real refraction where supported */
+.lh-bar.is-refract {
+    -webkit-backdrop-filter: url(#lh-refract) brightness(1.06);
+    backdrop-filter: url(#lh-refract) brightness(1.06);
+}
+
+/* specular rim: a hairline of light, strongest top-left and bottom-right */
+.lh-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(120deg,
+            rgba(255, 255, 255, 0.75) 0%,
+            rgba(255, 255, 255, 0.12) 22%,
+            rgba(255, 255, 255, 0.02) 50%,
+            rgba(255, 255, 255, 0.12) 78%,
+            rgba(255, 255, 255, 0.5) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+}
+
+/* glossy reflection across the upper half */
+.lh-spec {
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 50%);
+    pointer-events: none;
+}
+
+/* when the page scrolls the bar tightens, like Apple's collapsing bars */
+.lh.is-scrolled .lh-bar {
+    --lh-h: 52px;
+    max-width: calc(var(--main-width) - 40px);
+    padding-left: 20px;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.06));
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .lh-bar {
+        background: rgba(40, 41, 50, 0.92);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .lh-bar,
+    .lh-bar.is-refract {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: rgb(40, 41, 50);
+    }
+}
+
+/* ---- brand ---- */
+.lh-brand {
+    font-size: 19px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: #fff;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+}
+
+/* ---- contact buttons ---- */
+.lh-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.lh-pill {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 8px 0 14px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    color: #f4f5fb;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.10),
+        0 4px 12px -6px rgba(0, 0, 0, 0.6);
+    transition: transform 0.35s cubic-bezier(.2, .9, .25, 1.35), background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lh-pill:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
+}
+
+.lh-pill:active {
+    transform: scale(0.93);
+    transition-duration: 0.12s;
+}
+
+.lh-pill:focus-visible {
+    outline: 2px solid rgba(170, 180, 255, 0.95);
+    outline-offset: 3px;
+}
+
+.lh-logo {
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+
+.lh-round {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+}
+
+.lh-round .lh-logo {
+    width: 16px;
+    height: 16px;
+}
+
+/* ---- Discord: the suggested way in ---- */
+.lh-discord {
+    background:
+        radial-gradient(120% 160% at 15% 0%, rgba(120, 132, 255, 0.55), transparent 60%),
+        linear-gradient(180deg, rgba(88, 101, 242, 0.55), rgba(88, 101, 242, 0.32));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 0 0 1px rgba(150, 160, 255, 0.35),
+        0 6px 22px -6px rgba(88, 101, 242, 0.85);
+}
+
+.lh-discord:hover {
+    background:
+        radial-gradient(120% 160% at 15% 0%, rgba(140, 150, 255, 0.65), transparent 60%),
+        linear-gradient(180deg, rgba(88, 101, 242, 0.68), rgba(88, 101, 242, 0.42));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        inset 0 0 0 1px rgba(170, 180, 255, 0.5),
+        0 8px 28px -6px rgba(88, 101, 242, 1);
+}
+
+/* a glint of light that travels round the Discord pill */
+.lh-discord::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--lh-angle),
+            transparent 0deg, rgba(220, 225, 255, 0.95) 30deg, transparent 90deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: lh-orbit 4.5s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes lh-orbit {
+    to { --lh-angle: 360deg; }
+}
+
+.lh-dot {
+    width: 7px;
+    height: 7px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: #3ddc84;
+    animation: lh-pulse 2.2s ease-out infinite;
+    flex: none;
+}
+
+@keyframes lh-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6); }
+    70%  { box-shadow: 0 0 0 6px rgba(61, 220, 132, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0); }
+}
+
+.lh-handle {
+    font-size: 14.5px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+/* copy / copied icon */
+.lh-state {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    flex: none;
+    transition: background 0.25s ease;
+}
+
+.lh-state svg {
+    grid-area: 1 / 1;
+    width: 14px;
+    height: 14px;
+    transition: transform 0.35s cubic-bezier(.2, .9, .25, 1.35), opacity 0.2s ease;
+}
+
+.lh-i-done {
+    opacity: 0;
+    transform: scale(0.3) rotate(-35deg);
+}
+
+.lh-pill.is-copied .lh-i-copy {
+    opacity: 0;
+    transform: scale(0.3) rotate(35deg);
+}
+
+.lh-pill.is-copied .lh-i-done {
+    opacity: 1;
+    transform: none;
+}
+
+.lh-pill.is-copied .lh-state {
+    background: rgba(61, 220, 132, 0.9);
+    color: #06210f;
+}
+
+/* round X button: the tick replaces the logo */
+.lh-round .lh-state {
+    position: absolute;
+    inset: 7px;
+    width: auto;
+    height: auto;
+    background: transparent;
+    opacity: 0;
+    transition: opacity 0.2s ease, background 0.25s ease;
+}
+
+.lh-round.is-copied .lh-state {
+    opacity: 1;
+}
+
+.lh-round .lh-logo {
+    transition: opacity 0.2s ease, transform 0.3s ease;
+}
+
+.lh-round.is-copied .lh-logo {
+    opacity: 0;
+    transform: scale(0.5);
+}
+
+.lh-pill.is-copied {
+    animation: lh-pop 0.45s cubic-bezier(.2, .9, .25, 1.35);
+}
+
+.lh-pill.is-failed {
+    animation: lh-shake 0.4s ease;
+}
+
+@keyframes lh-pop {
+    0%   { transform: scale(0.92); }
+    60%  { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+@keyframes lh-shake {
+    20%, 60% { transform: translateX(-4px); }
+    40%, 80% { transform: translateX(4px); }
+}
+
+/* ---- tooltip (mouse only) ---- */
+@media (hover: hover) {
+    .lh-pill::before {
+        content: attr(data-tip);
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        z-index: 5;
+        padding: 7px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        color: #f4f5fb;
+        background: rgba(30, 31, 40, 0.72);
+        -webkit-backdrop-filter: blur(14px) saturate(170%);
+        backdrop-filter: blur(14px) saturate(170%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 24px -8px rgba(0, 0, 0, 0.7);
+        opacity: 0;
+        transform: translateY(-4px) scale(0.97);
+        transform-origin: top right;
+        transition: opacity 0.18s ease, transform 0.25s cubic-bezier(.2, .9, .25, 1.2);
+        pointer-events: none;
+    }
+
+    .lh-pill:hover::before,
+    .lh-pill:focus-visible::before {
+        opacity: 1;
+        transform: none;
+        transition-delay: 0.25s;
+    }
+
+    .lh-pill.is-copied::before {
+        opacity: 0;
+    }
+}
+
+/* ---- toast after copying ---- */
+.lh-toast {
+    pointer-events: none;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    margin: 10px auto 0;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    color: #eafff2;
+    background: rgba(28, 60, 44, 0.6);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 0 0 1px rgba(120, 240, 170, 0.25), 0 12px 28px -10px rgba(0, 0, 0, 0.8);
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+    transition: opacity 0.25s ease, transform 0.35s cubic-bezier(.2, .9, .25, 1.25);
+}
+
+.lh-toast:empty {
+    visibility: hidden;
+}
+
+.lh-toast.is-on {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---- phones ---- */
+@media screen and (max-width: 560px) {
+    .header.lh {
+        padding: 10px 10px 0;
+    }
+
+    .lh-bar {
+        --lh-h: 56px;
+        padding: 0 6px 0 18px;
+    }
+
+    .lh.is-scrolled .lh-bar {
+        --lh-h: 52px;
+        max-width: 100%;
+        padding-left: 16px;
+    }
+
+    .lh-brand {
+        font-size: 17px;
+    }
+
+    .lh-pill {
+        height: 42px;
+    }
+
+    .lh-round {
+        width: 42px;
+    }
+
+    .lh-discord {
+        padding: 0 6px 0 12px;
+        gap: 7px;
+    }
+
+    .lh-handle {
+        font-size: 13.5px;
+    }
+}
+
+@media screen and (max-width: 370px) {
+    .lh-discord .lh-handle {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lh-bar,
+    .lh-pill,
+    .lh-toast {
+        transition: none;
+    }
+
+    .lh-discord::after,
+    .lh-dot,
+    .lh-pill.is-copied,
+    .lh-pill.is-failed {
+        animation: none;
+    }
+}

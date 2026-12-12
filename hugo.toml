@@ -3,14 +3,12 @@ languageCode = "en-us"
 title = "politejackal"
 theme = "PaperMod"
 
-[menu]
-  [[menu.main]]
-    identifier = "about"
-    name = "About"
-    url = "/about/"
-    weight = 1
+# Only the home page and the writeups themselves: no post listing, tags or categories pages
+disableKinds = ["section", "taxonomy", "term"]
 
 [params]
+  defaultTheme = "dark"
+  disableThemeToggle = true
   ShowReadingTime = false
   ShowShareButtons = false
   ShowPostNavLinks = false
